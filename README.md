@@ -5,6 +5,7 @@ A Pokémon-inspired study companion. This is a **test build**; keep the original
 ## What's updated in this build
 
 - Timer progress bar with elapsed/remaining time and completion percentage.
+- First-run onboarding now requires choosing a trainer and a starter Pokémon; choices are saved in the local profile.
 - Animated Pokédex opening: the device lid flips open, a scan-light sweeps across the screen, and the species profile reveals itself each time a profile is opened.
 - A short, original electronic Pokédex-style opening sound (not the copyrighted Pokémon theme).
 - Clickable Pokémon entries with expanded species profiles:

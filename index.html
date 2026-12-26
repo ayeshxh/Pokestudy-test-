@@ -797,8 +797,24 @@ main.wrap{max-width:1320px}
 .dex-detail-section{border-top:1px solid #c9dcd4;padding-top:10px;margin-top:12px}
 @media(max-width:560px){.dex-detail-main{grid-template-columns:1fr;text-align:center}.dex-detail-main img{max-height:150px}.dex-detail-card{padding:13px}}
 
+
+.trainer-choice{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#trainerGrid .starter-choice{min-height:112px}
+#trainerGrid .starter-art{font-size:34px;line-height:1.2}
+#trainerGrid .starter-choice small{display:block;text-align:center}
+#confirmTrainer:disabled{opacity:.55;cursor:not-allowed}
 </style></head>
 <body>
+<div class="starter-overlay" id="trainerOverlay" role="dialog" aria-modal="true" aria-labelledby="trainerTitle">
+ <div class="starter-panel welcome-panel">
+  <div class="eyebrow">CHOOSE YOUR TRAINER</div>
+  <div style="font-size:38px;margin:8px 0">🧢 ⭐ 🎒</div>
+  <h1 id="trainerTitle" style="color:#ad6792;margin:8px 0">Who will you be?</h1>
+  <p class="hint">Pick the trainer who will represent you on your PokéStudy journey. You can change this later.</p>
+  <div id="trainerGrid" class="starter-grid"></div>
+  <button class="btn primary starter-confirm" id="confirmTrainer" disabled>Choose your trainer ♡</button>
+ </div>
+</div>
 <div class="starter-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
  <div class="starter-panel welcome-panel">
   <div class="eyebrow">WELCOME TO YOUR LITTLE STUDY ADVENTURE</div><div style="font-size:42px;margin:8px 0">🌷 ✨ 🎒</div>
@@ -936,7 +952,7 @@ const POKEMON=[
 {id:25,name:'Pikachu',region:'Favorites',type:'Electric'},{id:133,name:'Eevee',region:'Favorites',type:'Normal'},{id:39,name:'Jigglypuff',region:'Favorites',type:'Fairy'},
 {id:37,name:'Vulpix',region:'Favorites',type:'Fire'},{id:175,name:'Togepi',region:'Favorites',type:'Fairy'},{id:447,name:'Riolu',region:'Favorites',type:'Fighting'},{id:403,name:'Shinx',region:'Favorites',type:'Electric'},{id:744,name:'Rockruff',region:'Favorites',type:'Rock'},{id:921,name:'Pawmi',region:'Favorites',type:'Electric'}
 ];const ART=id=>'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+id+'.png';let activeRegion='All';
-let data=load(),duration=25,remaining=1500,endAt=null,interval=null,running=false,audio=null;function load(){try{return JSON.parse(localStorage.getItem(KEY))||{sessions:[],subjects:[],xp:0,companion:'133',companionName:'Eevee',starterChosen:false,balls:5,ballInventory:{poke:5,great:0,ultra:0,master:0},selectedBall:'poke',caught:[],seen:[],pendingEncounter:null}}catch{return{sessions:[],subjects:[],xp:0,companion:'133',companionName:'Eevee',starterChosen:false,balls:5,ballInventory:{poke:5,great:0,ultra:0,master:0},selectedBall:'poke',caught:[],seen:[],pendingEncounter:null}}}data.sessions??=[];data.xp??=0;data.companion??='133';data.companionName??='Eevee';data.starterChosen??=false;data.balls??=5;data.ballInventory??={poke:data.balls,great:0,ultra:0,master:0};data.ballInventory.poke??=data.balls;data.ballInventory.great??=0;data.ballInventory.ultra??=0;data.ballInventory.master??=0;data.selectedBall??='poke';data.caught??=[];data.seen??=[];data.pendingEncounter??=null;function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+let data=load(),duration=25,remaining=1500,endAt=null,interval=null,running=false,audio=null;function load(){try{return JSON.parse(localStorage.getItem(KEY))||{sessions:[],subjects:[],xp:0,companion:'133',companionName:'Eevee',starterChosen:false,trainerId:'ash',trainerName:'Ash',trainerChosen:false,balls:5,ballInventory:{poke:5,great:0,ultra:0,master:0},selectedBall:'poke',caught:[],seen:[],pendingEncounter:null}}catch{return{sessions:[],subjects:[],xp:0,companion:'133',companionName:'Eevee',starterChosen:false,trainerId:'ash',trainerName:'Ash',trainerChosen:false,balls:5,ballInventory:{poke:5,great:0,ultra:0,master:0},selectedBall:'poke',caught:[],seen:[],pendingEncounter:null}}}data.sessions??=[];data.xp??=0;data.companion??='133';data.companionName??='Eevee';data.starterChosen??=false;data.trainerId??='ash';data.trainerName??='Ash';data.trainerChosen??=false;data.balls??=5;data.ballInventory??={poke:data.balls,great:0,ultra:0,master:0};data.ballInventory.poke??=data.balls;data.ballInventory.great??=0;data.ballInventory.ultra??=0;data.ballInventory.master??=0;data.selectedBall??='poke';data.caught??=[];data.seen??=[];data.pendingEncounter??=null;function save(){localStorage.setItem(KEY,JSON.stringify(data))}
 const DEFAULT_SUBJECTS=['Mathematics', 'Physics', 'Chemistry', 'Biology', 'English', 'History', 'Geography', 'Political Science', 'Economics', 'Computer Science', 'Languages', 'Art & Design', 'Business Studies', 'Psychology', 'JEE Practice', 'NEET Practice', 'Quantum Club', 'Research', 'Other'];
 function initSubjects(){
  const select=$('subject'),previous=select.value||'Mathematics';
@@ -1366,8 +1382,34 @@ let pendingStarter={id:data.companion,name:data.companionName};const overlay=$('
 const regions=['All','Kanto','Johto','Hoenn','Sinnoh','Unova','Kalos','Alola','Galar','Paldea','Favorites'];
 function renderFilters(){ $('starterFilters').innerHTML='';regions.forEach(region=>{const b=document.createElement('button');b.className='starter-filter'+(activeRegion===region?' active':'');b.textContent=region==='All'?'All Pokémon':region;b.addEventListener('click',()=>{activeRegion=region;renderFilters();renderStarterGrid()});$('starterFilters').append(b)}) }
 function renderStarterGrid(){const grid=$('starterGrid');grid.innerHTML='';const list=POKEMON.filter(p=>activeRegion==='All'||p.region===activeRegion);list.forEach(p=>{const b=document.createElement('button');b.className='starter-option'+(String(p.id)===String(pendingStarter.id)?' selected':'');b.dataset.id=p.id;b.dataset.name=p.name;const img=document.createElement('img');img.src=ART(p.id);img.alt=p.name;img.loading='lazy';const name=document.createElement('strong');name.textContent=p.name;const type=document.createElement('small');type.textContent=p.type;const region=document.createElement('span');region.className='region';region.textContent=p.region==='Favorites'?'Fan favourites':p.region;b.append(img,name,type,region);b.addEventListener('click',()=>{pendingStarter={id:String(p.id),name:p.name};renderStarterGrid();$('confirmStarter').textContent='Choose '+p.name+' ♡'});grid.append(b)})}
+const TRAINERS=[
+ {id:'ash',name:'Ash',role:'The determined challenger',emoji:'⚡'},
+ {id:'misty',name:'Misty',role:'The Water-type specialist',emoji:'💧'},
+ {id:'brock',name:'Brock',role:'The dependable strategist',emoji:'🪨'},
+ {id:'serena',name:'Serena',role:'The stylish performer',emoji:'🎀'},
+ {id:'dawn',name:'Dawn',role:'The bright-hearted coordinator',emoji:'✨'},
+ {id:'may',name:'May',role:'The adventurous explorer',emoji:'🌸'},
+ {id:'red',name:'Red',role:'The quiet Pokémon legend',emoji:'🔥'}
+];
+let pendingTrainer=TRAINERS.find(t=>t.id===data.trainerId)||TRAINERS[0];
+function openTrainerPicker(){
+ const grid=$('trainerGrid');grid.innerHTML='';
+ TRAINERS.forEach(t=>{
+  const card=document.createElement('button');card.type='button';card.className='starter-choice'+(pendingTrainer.id===t.id?' selected':'');
+  card.innerHTML='<span class="starter-art">'+t.emoji+'</span><strong>'+t.name+'</strong><small>'+t.role+'</small>';
+  card.addEventListener('click',()=>{pendingTrainer=t;grid.querySelectorAll('.starter-choice').forEach(x=>x.classList.remove('selected'));card.classList.add('selected');$('confirmTrainer').disabled=false;$('confirmTrainer').textContent='Choose '+t.name+' ♡'});
+  grid.append(card);
+ });
+ $('confirmTrainer').disabled=false;$('confirmTrainer').textContent='Choose '+pendingTrainer.name+' ♡';$('trainerOverlay').classList.add('open');
+}
+$('confirmTrainer').addEventListener('click',()=>{
+ data.trainerId=pendingTrainer.id;data.trainerName=pendingTrainer.name;data.trainerChosen=true;save();
+ $('trainerOverlay').classList.remove('open');
+ if(!data.starterChosen)openStarter();
+ toast(pendingTrainer.name+' is your trainer! ♡');
+});
 function openStarter(){pendingStarter={id:data.companion,name:data.companionName};activeRegion='All';renderFilters();renderStarterGrid();$('confirmStarter').textContent='Choose '+pendingStarter.name+' ♡';overlay.classList.add('open')}
 $('confirmStarter').addEventListener('click',()=>{data.companion=String(pendingStarter.id);data.companionName=pendingStarter.name;data.starterChosen=true;save();render();overlay.classList.remove('open');toast(pendingStarter.name+' joined your study adventure! ♡')});
 $('changeStarter').addEventListener('click',openStarter);
-render();$('clock').textContent=fmt(remaining);const welcomed=localStorage.getItem('pokeStudy.welcomed')==='yes';if(!welcomed){$('welcomeOverlay').classList.add('open')}else if(!data.starterChosen)openStarter();if(data.pendingEncounter)showEncounter(data.pendingEncounter);$('welcomeStart').addEventListener('click',()=>{$('welcomeOverlay').classList.remove('open');localStorage.setItem('pokeStudy.welcomed','yes');if(!data.starterChosen)openStarter()});})();
+render();$('clock').textContent=fmt(remaining);const welcomed=localStorage.getItem('pokeStudy.welcomed')==='yes';if(!welcomed){$('welcomeOverlay').classList.add('open')}else if(!data.trainerChosen)openTrainerPicker();else if(!data.starterChosen)openStarter();if(data.pendingEncounter)showEncounter(data.pendingEncounter);$('welcomeStart').addEventListener('click',()=>{$('welcomeOverlay').classList.remove('open');localStorage.setItem('pokeStudy.welcomed','yes');if(!data.trainerChosen)openTrainerPicker();else if(!data.starterChosen)openStarter()});})();
 </script></body></html>
