@@ -47,3 +47,11 @@ Cloud saves are not automatically merged by this update. Do not manually edit Fi
 - Audio starts only after the user clicks a Pokédex entry, due to browser autoplay restrictions.
 
 PokéStudy is an unofficial fan-made study project and is not affiliated with Nintendo, Game Freak, or The Pokémon Company.
+
+
+## PokéStudy progression update
+
+- Trainer XP remains separate from individual Pokémon XP.
+- Study-session XP is awarded to the currently selected study partner.
+- Existing profiles are migrated with an empty individual Pokémon XP ledger; previous trainer XP is preserved and is not silently reassigned to a Pokémon.
+- The interface has a refreshed Pokémon Center-inspired visual theme. This build does not yet include the planned turn-based battle engine or branching evolution choices.
